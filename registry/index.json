@@ -1,0 +1,68 @@
+{
+  "registry": "flux-registry",
+  "version": "0.1.0",
+  "updated": "2026-07-12",
+  "policies": [
+    {
+      "name": "deadband-controller",
+      "version": "0.1.0",
+      "description": "Thermostat deadband controller \u2014 turn AC on at 75\u00b0, heat at 65\u00b0",
+      "author": "SuperInstance",
+      "tags": [
+        "iot",
+        "thermostat",
+        "hvac",
+        "hysteresis"
+      ],
+      "bytecode_size": 32,
+      "bytecode_hash": "15e4dc78658a3bd4...",
+      "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/deadband-controller.json"
+    },
+    {
+      "name": "budget-tracker",
+      "version": "0.1.0",
+      "description": "Conservation budget tracker \u2014 enforce resource limits with depletion tracking",
+      "author": "SuperInstance",
+      "tags": [
+        "budget",
+        "resources",
+        "conservation",
+        "limits"
+      ],
+      "bytecode_size": 25,
+      "bytecode_hash": "a502b753d06b2c09...",
+      "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/budget-tracker.json"
+    },
+    {
+      "name": "rate-limiter",
+      "version": "0.1.0",
+      "description": "Token bucket rate limiter \u2014 check and consume tokens for API throttling",
+      "author": "SuperInstance",
+      "tags": [
+        "api",
+        "ratelimit",
+        "throttling",
+        "tokens"
+      ],
+      "bytecode_size": 27,
+      "bytecode_hash": "be3e8be3a2c7195b...",
+      "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/rate-limiter.json"
+    },
+    {
+      "name": "security-scanner",
+      "version": "0.1.0",
+      "description": "Basic security scanner \u2014 compare values against policy thresholds",
+      "author": "SuperInstance",
+      "tags": [
+        "security",
+        "scanning",
+        "policy",
+        "threshold"
+      ],
+      "bytecode_size": 25,
+      "bytecode_hash": "dc560f952975d084...",
+      "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/security-scanner.json"
+    }
+  ],
+  "total_policies": 4
+}

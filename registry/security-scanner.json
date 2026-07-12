@@ -1,0 +1,54 @@
+{
+  "name": "security-scanner",
+  "version": "0.1.0",
+  "description": "Basic security scanner \u2014 compare values against policy thresholds",
+  "author": "SuperInstance",
+  "bytecode": "RkxYMBMAQAEAQAEBFwNBAQEBAQMMQQECMQ==",
+  "source": "security-scanner.flx",
+  "bytecode_hash": "dc560f952975d0849a38bcc6560f09daa2cb7ae8e5dffd2956fb0db11b9413e4",
+  "bytecode_size": 25,
+  "inputs": [
+    {
+      "name": "value",
+      "type": "int",
+      "register": "R0",
+      "description": "Value to check (e.g., port number, access level)"
+    },
+    {
+      "name": "threshold",
+      "type": "int",
+      "register": "R1",
+      "description": "Policy threshold for allowed values"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "verdict",
+      "type": "int",
+      "register": "R1",
+      "values": {
+        "0": "safe",
+        "1": "violation"
+      },
+      "description": "Security verdict"
+    },
+    {
+      "name": "severity",
+      "type": "int",
+      "register": "R2",
+      "description": "Severity score (0-3)"
+    }
+  ],
+  "conservation": {
+    "max_steps": 50,
+    "memory_budget": 128
+  },
+  "conformance": "verified on flux-vm 0.1.0, fluxvm 0.1.0, flux-js 0.1.0",
+  "tags": [
+    "security",
+    "scanning",
+    "policy",
+    "threshold"
+  ],
+  "license": "MIT"
+}

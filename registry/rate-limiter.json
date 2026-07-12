@@ -1,0 +1,54 @@
+{
+  "name": "rate-limiter",
+  "version": "0.1.0",
+  "description": "Token bucket rate limiter \u2014 check and consume tokens for API throttling",
+  "author": "SuperInstance",
+  "bytecode": "RkxYMBUAQAEAA0ABARkDQQECQAEBDAtBAQEx",
+  "source": "rate-limiter.flx",
+  "bytecode_hash": "be3e8be3a2c7195b1ad8a40d52f5b93808c2b0ae8d896288f903c7ced28e7180",
+  "bytecode_size": 27,
+  "inputs": [
+    {
+      "name": "current_tokens",
+      "type": "int",
+      "register": "R0",
+      "description": "Available tokens in bucket"
+    },
+    {
+      "name": "request_cost",
+      "type": "int",
+      "register": "R1",
+      "description": "Token cost of the request"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "new_tokens",
+      "type": "int",
+      "register": "R1",
+      "description": "Remaining tokens after decision"
+    },
+    {
+      "name": "allowed",
+      "type": "int",
+      "register": "R2",
+      "values": {
+        "0": "denied",
+        "1": "allowed"
+      },
+      "description": "Whether request is allowed"
+    }
+  ],
+  "conservation": {
+    "max_steps": 50,
+    "memory_budget": 128
+  },
+  "conformance": "verified on flux-vm 0.1.0, fluxvm 0.1.0, flux-js 0.1.0",
+  "tags": [
+    "api",
+    "ratelimit",
+    "throttling",
+    "tokens"
+  ],
+  "license": "MIT"
+}

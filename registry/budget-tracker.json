@@ -1,0 +1,54 @@
+{
+  "name": "budget-tracker",
+  "version": "0.1.0",
+  "description": "Conservation budget tracker \u2014 enforce resource limits with depletion tracking",
+  "author": "SuperInstance",
+  "bytecode": "RkxYMBMAQAEBQAEACwMBAQAWQQECQQEBMQ==",
+  "source": "budget-tracker.flx",
+  "bytecode_hash": "a502b753d06b2c093c7be0174ded96dba0419f7c7bacb71202faa977aa52f4dc",
+  "bytecode_size": 25,
+  "inputs": [
+    {
+      "name": "current_cost",
+      "type": "int",
+      "register": "R0",
+      "description": "Cost of current operation"
+    },
+    {
+      "name": "remaining_budget",
+      "type": "int",
+      "register": "R1",
+      "description": "Budget remaining before operation"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "new_budget",
+      "type": "int",
+      "register": "R1",
+      "description": "Remaining budget after operation"
+    },
+    {
+      "name": "status",
+      "type": "int",
+      "register": "R2",
+      "values": {
+        "0": "ok",
+        "1": "exceeded"
+      },
+      "description": "Budget status flag"
+    }
+  ],
+  "conservation": {
+    "max_steps": 50,
+    "memory_budget": 128
+  },
+  "conformance": "verified on flux-vm 0.1.0, fluxvm 0.1.0, flux-js 0.1.0",
+  "tags": [
+    "budget",
+    "resources",
+    "conservation",
+    "limits"
+  ],
+  "license": "MIT"
+}

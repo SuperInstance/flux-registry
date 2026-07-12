@@ -1,0 +1,43 @@
+{
+  "name": "deadband-controller",
+  "version": "0.1.0",
+  "description": "Thermostat deadband controller \u2014 turn AC on at 75\u00b0, heat at 65\u00b0",
+  "author": "SuperInstance",
+  "bytecode": "RkxYMBoAQAEAAwEBSxcBAQEMBAEBQRYBAQIMCkEBATE=",
+  "source": "deadband-controller.flx",
+  "bytecode_hash": "15e4dc78658a3bd41e0f0ec2617d25c59287845aa858e364f5671c89cc418bbf",
+  "bytecode_size": 32,
+  "inputs": [
+    {
+      "name": "temperature",
+      "type": "float",
+      "register": "R0",
+      "description": "Current temperature in \u00b0F"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "action",
+      "type": "int",
+      "register": "R1",
+      "values": {
+        "0": "idle",
+        "1": "cool",
+        "2": "heat"
+      },
+      "description": "HVAC action to take"
+    }
+  ],
+  "conservation": {
+    "max_steps": 100,
+    "memory_budget": 256
+  },
+  "conformance": "verified on flux-vm 0.1.0, fluxvm 0.1.0, flux-js 0.1.0",
+  "tags": [
+    "iot",
+    "thermostat",
+    "hvac",
+    "hysteresis"
+  ],
+  "license": "MIT"
+}
