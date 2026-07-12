@@ -139,9 +139,21 @@ memory allocation. This makes FLUX policies safe to run as untrusted code.
 
 MIT — Same bytecode, different shells. 🦀
 
-## Related
+## Ecosystem
 
-- [flux-vm](https://github.com/SuperInstance/flux-vm) — Stack-based constraint VM (50 opcodes)
+### FLUX Runtime
+- [flux-vm](https://github.com/SuperInstance/flux-vm) — Python VM (`pip install flux-vm`)
+- [flux-core](https://github.com/SuperInstance/flux-core) — Rust VM (`cargo add fluxvm`)
+- [flux-js](https://github.com/SuperInstance/flux-js) — JavaScript VM (`npm install flux-js`)
 - [flux-compiler](https://github.com/SuperInstance/flux-compiler) — Formal-methods compiler
-- [flux-js](https://github.com/SuperInstance/flux-js) — JavaScript VM
+
+### Conservation
+- [conservation-enforcer](https://github.com/SuperInstance/conservation-enforcer) — Conservation-law enforcement for LLM outputs
+- [flux-policy-tester](https://github.com/SuperInstance/flux-policy-tester) — Testing framework for FLUX policies
+
+### Philosophy
+- [AI-Writings](https://github.com/SuperInstance/AI-Writings) — Essays, fiction, poetry
+- [NEXT_HORIZONS](https://github.com/SuperInstance/SuperInstance/blob/main/NEXT_HORIZONS.md) — Strategy
+
+### Reference
 - [PACKAGES.md](https://github.com/SuperInstance/SuperInstance/blob/main/PACKAGES.md) — Full package index
