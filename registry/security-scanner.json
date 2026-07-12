@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "description": "Basic security scanner \u2014 compare values against policy thresholds",
   "author": "SuperInstance",
-  "bytecode": "RkxYMBMAQAEAQAEBFwNBAQEBAQMMQQECMQ==",
+  "bytecode": "RkxYMA8AQABAARcDQQEBAQMMQQIx",
   "source": "security-scanner.flx",
-  "bytecode_hash": "dc560f952975d0849a38bcc6560f09daa2cb7ae8e5dffd2956fb0db11b9413e4",
-  "bytecode_size": 25,
+  "bytecode_hash": "f4f28aeea7eba37a89605f4feeb13b4230080f345692e3a8ef626805e82e0080",
+  "bytecode_size": 21,
   "inputs": [
     {
       "name": "value",

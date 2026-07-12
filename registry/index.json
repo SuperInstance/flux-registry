@@ -14,8 +14,8 @@
         "hvac",
         "hysteresis"
       ],
-      "bytecode_size": 32,
-      "bytecode_hash": "15e4dc78658a3bd4...",
+      "bytecode_size": 30,
+      "bytecode_hash": "27a384c331f41c7b...",
       "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/deadband-controller.json"
     },
     {
@@ -29,8 +29,8 @@
         "conservation",
         "limits"
       ],
-      "bytecode_size": 25,
-      "bytecode_hash": "a502b753d06b2c09...",
+      "bytecode_size": 21,
+      "bytecode_hash": "de4c532ebe3a4e32...",
       "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/budget-tracker.json"
     },
     {
@@ -44,8 +44,8 @@
         "throttling",
         "tokens"
       ],
-      "bytecode_size": 27,
-      "bytecode_hash": "be3e8be3a2c7195b...",
+      "bytecode_size": 22,
+      "bytecode_hash": "9a4ff8b737420869...",
       "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/rate-limiter.json"
     },
     {
@@ -59,8 +59,8 @@
         "policy",
         "threshold"
       ],
-      "bytecode_size": 25,
-      "bytecode_hash": "dc560f952975d084...",
+      "bytecode_size": 21,
+      "bytecode_hash": "f4f28aeea7eba37a...",
       "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/security-scanner.json"
     }
   ],

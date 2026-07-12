@@ -51,13 +51,18 @@ IMMEDIATE_OPS = {0x01, 0x08, 0x1C, 0x1D, 0x22, 0x2D, 0x2E, 0x2F, 0x30,
                  0x40, 0x41, 0x42, 0x43, 0x44, 0x45}
 
 
-def _read_operand(bytecode: bytes, pc: int) -> tuple[int, int]:
-    """Read an immediate operand after an opcode. Returns (value, new_pc)."""
+def _read_operand(bytecode: bytes, pc: int) -> tuple[int | float, int]:
+    """Read an immediate operand after an opcode. Returns (value, new_pc).
+
+    The opcode byte is at bytecode[pc-1]; operand data starts at bytecode[pc].
+    """
+    opcode = bytecode[pc - 1]
+
     if pc >= len(bytecode):
         return 0, pc
 
-    # Generic PUSH (0x01): read size prefix then value
-    if bytecode[pc - 1] == 0x01:
+    # PUSH (0x01): size-prefixed integer literal
+    if opcode == 0x01:
         size = bytecode[pc]
         pc += 1
         if size == 1:
@@ -73,37 +78,31 @@ def _read_operand(bytecode: bytes, pc: int) -> tuple[int, int]:
             val = 0
         return val, pc
 
-    # LOAD_INPUT / STORE_OUTPUT / PEEK: single byte operand
-    if bytecode[pc - 1] in (0x40, 0x41, 0x08):
-        val = bytecode[pc] if pc < len(bytecode) else 0
+    # Register-based ops: LOAD_INPUT, STORE_OUTPUT, PEEK, JMP, RESTRICT_EXEC
+    # These use a single raw byte operand (register index or address)
+    if opcode in (0x40, 0x41, 0x08, 0x30, 0x2F):
+        val = bytecode[pc]
         return val, pc + 1
 
-    # PUSH_F32 (0x42): 4-byte float
-    if bytecode[pc - 1] == 0x42:
+    # PUSH_F32 (0x42): 4-byte IEEE 754 float
+    if opcode == 0x42:
         val = struct.unpack_from('<f', bytecode, pc)[0]
         return val, pc + 4
 
-    # PUSH_I8 (0x43): 1-byte signed
-    if bytecode[pc - 1] == 0x43:
+    # PUSH_I8 / PUSH_I16 / PUSH_I32 (typed push variants)
+    if opcode == 0x43:
         val = struct.unpack_from('<b', bytecode, pc)[0]
         return val, pc + 1
-
-    # PUSH_I16 (0x44): 2-byte signed
-    if bytecode[pc - 1] == 0x44:
+    if opcode == 0x44:
         val = struct.unpack_from('<h', bytecode, pc)[0]
         return val, pc + 2
-
-    # PUSH_I32 (0x45): 4-byte signed
-    if bytecode[pc - 1] == 0x45:
+    if opcode == 0x45:
         val = struct.unpack_from('<i', bytecode, pc)[0]
         return val, pc + 4
 
-    # Other immediate ops: single byte
-    if bytecode[pc - 1] in IMMEDIATE_OPS:
-        val = bytecode[pc] if pc < len(bytecode) else 0
-        return val, pc + 1
-
-    return 0, pc
+    # Other immediate ops: single byte fallback
+    val = bytecode[pc]
+    return val, pc + 1
 
 
 class FluxMiniVM:

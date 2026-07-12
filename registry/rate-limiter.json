@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "description": "Token bucket rate limiter \u2014 check and consume tokens for API throttling",
   "author": "SuperInstance",
-  "bytecode": "RkxYMBUAQAEAA0ABARkDQQECQAEBDAtBAQEx",
+  "bytecode": "RkxYMBAAQAADQAEZA0ECQAEMC0EBMQ==",
   "source": "rate-limiter.flx",
-  "bytecode_hash": "be3e8be3a2c7195b1ad8a40d52f5b93808c2b0ae8d896288f903c7ced28e7180",
-  "bytecode_size": 27,
+  "bytecode_hash": "9a4ff8b7374208696160b5da48743521f567ef413add6832e1195027f9a254dd",
+  "bytecode_size": 22,
   "inputs": [
     {
       "name": "current_tokens",

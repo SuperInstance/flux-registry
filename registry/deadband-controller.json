@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "description": "Thermostat deadband controller \u2014 turn AC on at 75\u00b0, heat at 65\u00b0",
   "author": "SuperInstance",
-  "bytecode": "RkxYMBoAQAEAAwEBSxcBAQEMBAEBQRYBAQIMCkEBATE=",
+  "bytecode": "RkxYMBgAQAADAQFLFwEBAQwEAQFBFgEBAgwKQQEx",
   "source": "deadband-controller.flx",
-  "bytecode_hash": "15e4dc78658a3bd41e0f0ec2617d25c59287845aa858e364f5671c89cc418bbf",
-  "bytecode_size": 32,
+  "bytecode_hash": "27a384c331f41c7beadd59667a6a7496240f83d53b013dae3b328a0dce925d0b",
+  "bytecode_size": 30,
   "inputs": [
     {
       "name": "temperature",

@@ -18,19 +18,22 @@ from flux_registry.cli import FluxMiniVM, build_parser, main
 # ----------------------------------------------------------------------
 
 def make_policy(name: str = "test-policy", version: str = "0.1.0") -> dict:
-    """Create a minimal policy dict with valid bytecode."""
-    # Assemble: LOAD_INPUT R0, PUSH 1, ADD, STORE_OUTPUT R1, HALT
+    """Create a minimal policy dict with valid bytecode.
+
+    Bytecode: LOAD_INPUT R0, PUSH 1, ADD, STORE_OUTPUT R1, HALT
+    Semantics: R1 = R0 + 1
+    """
     bytecode = bytearray()
-    bytecode.extend(b'FLX0')
-    bytecode.extend(struct.pack('<H', 0))
-    body_start = len(bytecode)
-    # LOAD_INPUT R0
+    bytecode.extend(b'FLX0')           # magic
+    bytecode.extend(struct.pack('<H', 0))  # body length placeholder
+    body_start = len(bytecode)          # = 6
+    # LOAD_INPUT R0  (0x40, raw register byte)
     bytecode.extend([0x40, 0x00])
-    # PUSH 1
+    # PUSH 1  (0x01, size=1, value=1)
     bytecode.extend([0x01, 0x01, 0x01])
     # ADD
     bytecode.extend([0x0A])
-    # STORE_OUTPUT R1
+    # STORE_OUTPUT R1  (0x41, raw register byte)
     bytecode.extend([0x41, 0x01])
     # HALT
     bytecode.extend([0x31])
@@ -146,11 +149,11 @@ class TestFluxMiniVM(unittest.TestCase):
             bc.extend(b'FLX0')
             bc.extend(struct.pack('<H', 0))
             body_start = len(bc)
-            # LOAD_INPUT R0
+            # LOAD_INPUT R0 (raw register byte)
             bc.extend([0x40, 0x00])
             # DUP
             bc.extend([0x03])
-            # PUSH 75
+            # PUSH 75 (size-prefixed: 0x01, size=1, val=75)
             bc.extend([0x01, 0x01, 0x4B])
             # GT
             bc.extend([0x17])
@@ -170,7 +173,7 @@ class TestFluxMiniVM(unittest.TestCase):
             bc.extend([0x0C])
             # ADD
             bc.extend([0x0A])
-            # STORE_OUTPUT R1
+            # STORE_OUTPUT R1 (raw register byte)
             bc.extend([0x41, 0x01])
             # HALT
             bc.extend([0x31])
@@ -181,7 +184,7 @@ class TestFluxMiniVM(unittest.TestCase):
         bytecode = make_deadband()
         input_map = [{"name": "temperature", "type": "float", "register": "R0"}]
 
-        for temp, expected in [(72, 0), (80, 1), (60, 2), (65, 0), (75, 1)]:
+        for temp, expected in [(72, 0), (80, 1), (60, 2), (65, 0), (75, 0), (76, 1), (64, 2)]:
             vm = FluxMiniVM(bytecode, inputs={"temperature": temp}, input_map=input_map)
             result = vm.run()
             self.assertEqual(int(result["registers"]["R1"]), expected,
