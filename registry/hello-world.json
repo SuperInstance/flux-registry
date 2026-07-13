@@ -1,0 +1,38 @@
+{
+  "name": "hello-world",
+  "version": "0.1.0",
+  "description": "Hello World \u2014 minimal FLUX program that outputs a greeting code (42)",
+  "author": "SuperInstance",
+  "bytecode": "RkxYMAYAAQEqQQAx",
+  "bytecode_size": 12,
+  "bytecode_hash": "ed6f396a194fd173ca437cbcb222d1a7c6cd0b2587aa7d9ac18409aac27ff0d3",
+  "source": "hello-world.flx",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "greeting",
+      "type": "int",
+      "register": "R0",
+      "values": {
+        "42": "hello-world"
+      },
+      "description": "Always returns 42 (hello-world signal)"
+    }
+  ],
+  "conservation": {
+    "max_steps": 10,
+    "memory_budget": 64
+  },
+  "conservation_laws_enforced": [
+    "max_steps=10",
+    "memory_budget=64"
+  ],
+  "conformance": "validated on flux-registry 0.2.0 (2026-07-13)",
+  "tags": [
+    "example",
+    "hello-world",
+    "basic",
+    "starter"
+  ],
+  "license": "MIT"
+}

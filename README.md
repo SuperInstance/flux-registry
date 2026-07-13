@@ -18,21 +18,26 @@ pip install flux-registry
 # Browse available policies
 flux list --remote
 
+# Search for policies
+flux search conservation
+
 # Install a policy
-flux install deadband-controller
+flux install hello-world
 
 # Run it
-flux run deadband-controller --input temperature=72
-# Output: action=idle
+flux run hello-world
+# Output: greeting=42 (hello-world)
 
-flux run deadband-controller --input temperature=80
-# Output: action=cool
+# Install and run conservation-budget
+flux install conservation-budget
+flux run conservation-budget --input tokens_used=100 --input budget=500
+# Output: remaining=400, status=ok
 
-flux run deadband-controller --input temperature=60
-# Output: action=heat
+flux run conservation-budget --input tokens_used=600 --input budget=500
+# Output: remaining=-100, status=exceeded
 
 # Get details
-flux info deadband-controller
+flux info conservation-budget
 ```
 
 ## Commands
@@ -40,19 +45,104 @@ flux info deadband-controller
 | Command | Description |
 |---------|-------------|
 | `flux install <policy>` | Install a policy from the remote registry |
+| `flux publish <file.bin>` | Validate bytecode and publish a policy to the registry |
+| `flux search <query>` | Search the registry by name, tag, or description |
 | `flux list [--remote]` | List installed (or remote) policies |
 | `flux info <policy>` | Show detailed metadata, inputs, outputs |
 | `flux run <policy> --input K=V` | Execute a policy with given inputs |
 | `flux remove <policy>` | Remove an installed policy |
 | `flux update-index` | Refresh the local registry cache |
 
+### `flux install <policy>`
+
+Downloads a policy from the remote registry and saves it to `~/.flux/policies/`.
+
+```bash
+flux install deadband-controller
+# ⬇ Installing 'deadband-controller' from FLUX registry...
+# ✅ Installed deadband-controller v0.1.0
+```
+
+### `flux publish <file.bin>`
+
+Validates FLX0 bytecode, creates a manifest (name, version, conservation laws,
+hash), and publishes to the registry index.
+
+```bash
+flux publish my-policy.bin \
+  --name "my-cool-policy" \
+  --version "1.0.0" \
+  --description "Does something cool" \
+  --tags "iot,automation" \
+  --max-steps 200 \
+  --memory-budget 512 \
+  --author "Your Name"
+```
+
+**Options:**
+
+| Flag | Description | Default |
+|------|-------------|---------|
+| `--name` | Policy name | Filename stem |
+| `--version` | Semantic version | `0.1.0` |
+| `--author` | Author name | Current user |
+| `--description` `-d` | Policy description | `FLUX policy: <name>` |
+| `--tags` | Comma-separated tags | Policy name |
+| `--max-steps` | Max VM steps | `100` |
+| `--memory-budget` | Memory budget (bytes) | `256` |
+| `--license` | License identifier | `MIT` |
+| `--registry-dir` | Path to registry repo root | Auto-detected |
+
+### `flux search <query>`
+
+Searches the registry by policy name, tags, and description. Returns ranked
+results.
+
+```bash
+flux search conservation
+# 🔍 Found 2 policies matching 'conservation':
+#
+#   NAME                     VERSION    SIZE     DESCRIPTION
+#   ──────────────────────── ────────── ──────── ──────────────────────────────
+#   conservation-budget      0.1.0      21       Conservation budget enforcer…
+#   budget-tracker           0.1.0      21       Conservation budget tracker…
+```
+
+### `flux list [--remote]`
+
+- `flux list` — lists policies installed locally in `~/.flux/policies/`
+- `flux list --remote` — lists all policies in the remote registry
+
+### `flux info <policy>`
+
+Shows full metadata for a policy: version, author, inputs, outputs,
+conservation limits, bytecode hash, and conformance info.
+
+### `flux run <policy> --input K=V`
+
+Runs a policy on the built-in FLUX mini VM. Auto-installs if not present.
+
+```bash
+flux run deadband-controller --input temperature=80
+# Outputs:
+#   action = cool
+
+flux run deadband-controller --input temperature=60 --verbose
+# Outputs:
+#   action = heat
+#
+# Steps: 11, Stack depth: 0
+```
+
 ## Available Policies
 
 | Policy | Description | Inputs | Outputs |
 |--------|-------------|--------|---------|
-| `deadband-controller` | Thermostat with hysteresis — AC at 75°, heat at 65° | temperature (°F) | action: idle/cool/heat |
-| `budget-tracker` | Conservation budget enforcement — track resource depletion | cost, budget | remaining, status: ok/exceeded |
+| `hello-world` | Minimal FLUX program — outputs 42 | (none) | greeting: 42 |
+| `conservation-budget` | Enforces a 500-token budget with depletion tracking | tokens_used, budget | remaining, status: ok/exceeded |
 | `rate-limiter` | Token bucket rate limiting — check and consume tokens | tokens, cost | remaining, allowed: denied/allowed |
+| `deadband-controller` | Thermostat with hysteresis — AC at 75°, heat at 65° | temperature (°F) | action: idle/cool/heat |
+| `budget-tracker` | Conservation budget tracker — resource limits with depletion | cost, budget | remaining, status: ok/exceeded |
 | `security-scanner` | Basic vulnerability detection — threshold-based policy check | value, threshold | verdict: safe/violation, severity |
 
 ## Policy Format
@@ -61,20 +151,21 @@ Each policy is a JSON file containing:
 
 ```json
 {
-  "name": "deadband-controller",
+  "name": "hello-world",
   "version": "0.1.0",
-  "description": "Thermostat deadband controller",
+  "description": "Hello World — minimal FLUX program",
   "author": "SuperInstance",
   "bytecode": "<base64-encoded FLX0 binary>",
-  "source": "deadband-controller.flx",
+  "source": "hello-world.flx",
   "bytecode_hash": "sha256...",
-  "bytecode_size": 32,
-  "inputs": [{"name": "temperature", "type": "float", "register": "R0"}],
-  "outputs": [{"name": "action", "type": "int", "register": "R1",
-               "values": {"0": "idle", "1": "cool", "2": "heat"}}],
-  "conservation": {"max_steps": 100, "memory_budget": 256},
-  "conformance": "verified on flux-vm 0.1.0, fluxvm 0.1.0, flux-js 0.1.0",
-  "tags": ["iot", "thermostat", "hvac"],
+  "bytecode_size": 12,
+  "inputs": [],
+  "outputs": [{"name": "greeting", "type": "int", "register": "R0",
+               "values": {"42": "hello-world"}}],
+  "conservation": {"max_steps": 10, "memory_budget": 64},
+  "conservation_laws_enforced": ["max_steps=10", "memory_budget=64"],
+  "conformance": "validated on flux-registry 0.2.0",
+  "tags": ["example", "hello-world", "basic"],
   "license": "MIT"
 }
 ```
@@ -82,25 +173,26 @@ Each policy is a JSON file containing:
 ## Architecture
 
 ```
-┌──────────────────────────────────────────────────────┐
-│                   FLUX Registry                       │
-│                                                       │
-│  GitHub (static JSON)          Local (~/.flux/)       │
-│  ┌─────────────────┐          ┌──────────────────┐   │
-│  │ registry/       │  install │ policies/        │   │
-│  │   index.json    │ ───────▶ │   deadband.json  │   │
-│  │   deadband.json │          │   budget.json    │   │
-│  │   budget.json   │          └────────┬─────────┘   │
-│  │   rate-limiter  │                   │              │
-│  │   security.json │          ┌────────▼─────────┐   │
-│  └─────────────────┘          │   flux CLI       │   │
-│                               │   ┌────────────┐ │   │
-│                               │   │ Mini FLUX  │ │   │
-│                               │   │ VM (built  │ │   │
-│                               │   │  in)       │ │   │
-│                               │   └────────────┘ │   │
-│                               └──────────────────┘   │
-└──────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────┐
+│                    FLUX Registry CLI                      │
+│                                                           │
+│  ┌─────────────────┐    ┌──────────────────┐             │
+│  │  flux install   │───▶│  ~/.flux/        │             │
+│  │  flux search    │    │  policies/       │             │
+│  │  flux publish   │    │  registry_cache  │             │
+│  └────────┬────────┘    └────────┬─────────┘             │
+│           │                      │                        │
+│           │     ┌────────────────▼─────────┐             │
+│           │     │   Built-in FLUX Mini VM  │             │
+│           │     │   (zero-dependency)      │             │
+│           │     └──────────────────────────┘             │
+│           │                                               │
+│  ┌────────▼────────┐    ┌──────────────────┐             │
+│  │  GitHub Raw     │    │  Local Registry  │             │
+│  │  index.json     │    │  registry/       │             │
+│  │  policy JSONs   │    │  index.json      │             │
+│  └─────────────────┘    └──────────────────┘             │
+└──────────────────────────────────────────────────────────┘
 ```
 
 The mini FLUX VM is built into the CLI for zero-dependency local execution.
@@ -128,6 +220,44 @@ Every policy declares conservation limits:
 The VM enforces these at runtime — a policy cannot exceed its step count or
 memory allocation. This makes FLUX policies safe to run as untrusted code.
 
+## Bytecode Validation
+
+The `flux publish` command validates all bytecode before publishing:
+
+- Checks FLX0 magic header
+- Verifies body length matches header
+- Walks all opcodes to ensure they're known instructions
+- Validates immediate operand encoding
+- Computes SHA-256 hash for integrity
+
+Invalid bytecode is rejected with a descriptive error message.
+
+## Publishing Policies
+
+1. Write a policy in `.flx` source
+2. Compile with `flux-compiler` to produce a `.bin` file
+3. Publish with the CLI:
+
+```bash
+flux publish my-policy.bin \
+  --name "my-policy" \
+  --description "What it does" \
+  --tags "tag1,tag2"
+```
+
+4. The CLI validates, creates a manifest, and updates the registry index
+5. Submit a PR to merge the new policy into the main registry
+
+## Testing
+
+```bash
+# Run the full test suite (30 tests)
+PYTHONPATH=src python3 -m pytest tests/ -v
+
+# Run specific test class
+PYTHONPATH=src python3 -m pytest tests/test_registry.py::TestFluxMiniVM -v
+```
+
 ## Cross-Implementation
 
 This component exists in two languages:
@@ -135,13 +265,6 @@ This component exists in two languages:
 - **Rust** (`cargo install flux-registry-cli`) — [SuperInstance/flux-registry-rs](https://github.com/SuperInstance/flux-registry-rs)
 
 Both implement the same specification. Choose based on your runtime.
-
-## Adding Policies
-
-1. Write a policy in `.flx` source
-2. Compile with `flux-compiler`
-3. Create a JSON manifest with bytecode + metadata
-4. Submit a PR to add it to `registry/`
 
 ## License
 
@@ -158,10 +281,6 @@ MIT — Same bytecode, different shells. 🦀
 ### Conservation
 - [conservation-enforcer](https://github.com/SuperInstance/conservation-enforcer) — Conservation-law enforcement for LLM outputs
 - [flux-policy-tester](https://github.com/SuperInstance/flux-policy-tester) — Testing framework for FLUX policies
-
-### Philosophy
-- [AI-Writings](https://github.com/SuperInstance/AI-Writings) — Essays, fiction, poetry
-- [NEXT_HORIZONS](https://github.com/SuperInstance/SuperInstance/blob/main/NEXT_HORIZONS.md) — Strategy
 
 ### Reference
 - [PACKAGES.md](https://github.com/SuperInstance/SuperInstance/blob/main/PACKAGES.md) — Full package index

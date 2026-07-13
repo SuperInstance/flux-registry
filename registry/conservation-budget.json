@@ -1,0 +1,60 @@
+{
+  "name": "conservation-budget",
+  "version": "0.1.0",
+  "description": "Conservation budget enforcer \u2014 enforces a 500-token budget with depletion tracking",
+  "author": "SuperInstance",
+  "bytecode": "RkxYMA8AQAFAAAtBAkAAQAEXQQMx",
+  "bytecode_size": 21,
+  "bytecode_hash": "22e9ff28038949459a87ea609cf92c7efd0a00cbbfdc3ed573f8fd0434ac620d",
+  "source": "conservation-budget.flx",
+  "inputs": [
+    {
+      "name": "tokens_used",
+      "type": "int",
+      "register": "R0",
+      "description": "Number of tokens consumed so far"
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "register": "R1",
+      "description": "Token budget limit (default 500)"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "remaining",
+      "type": "int",
+      "register": "R2",
+      "description": "Remaining tokens (budget - used)"
+    },
+    {
+      "name": "status",
+      "type": "int",
+      "register": "R3",
+      "values": {
+        "0": "ok",
+        "1": "exceeded"
+      },
+      "description": "Budget status: 0=ok, 1=exceeded"
+    }
+  ],
+  "conservation": {
+    "max_steps": 50,
+    "memory_budget": 128
+  },
+  "conservation_laws_enforced": [
+    "max_steps=50",
+    "memory_budget=128",
+    "token_budget=500"
+  ],
+  "conformance": "validated on flux-registry 0.2.0 (2026-07-13)",
+  "tags": [
+    "conservation",
+    "budget",
+    "tokens",
+    "limits",
+    "enforcement"
+  ],
+  "license": "MIT"
+}

@@ -9,9 +9,11 @@ Usage:
     flux list
     flux info deadband-controller
     flux run deadband-controller --input temperature=72
+    flux search conservation
+    flux publish my-policy.bin
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __author__ = "SuperInstance"
 __license__ = "MIT"
 

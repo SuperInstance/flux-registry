@@ -1,8 +1,10 @@
 """
-FLUX Registry CLI — install, list, inspect, and run agent policies.
+FLUX Registry CLI — install, publish, search, list, run agent policies.
 
 Commands:
     flux install <policy>          Install a policy from the remote registry
+    flux publish <file.bin>        Validate and publish a policy to the registry
+    flux search <query>            Search the registry by name/tag/description
     flux list [--remote]           List installed (or remote) policies
     flux info <policy>             Show detailed info about a policy
     flux run <policy> --input K=V  Run a policy with given inputs
@@ -12,12 +14,20 @@ Commands:
 
 import argparse
 import base64
+import getpass
 import json
 import struct
 import sys
+import time
+from pathlib import Path
 from typing import Any
 
-from .store import PolicyStore
+from .store import (
+    PolicyStore,
+    BytecodeValidationError,
+    validate_bytecode,
+    compute_hash,
+)
 
 # ----------------------------------------------------------------------
 # Mini FLUX VM for local policy execution
@@ -265,6 +275,18 @@ class FluxMiniVM:
 
 
 # ----------------------------------------------------------------------
+# Bytecode assembly helpers (for building example policies)
+# ----------------------------------------------------------------------
+
+def assemble(bytecode_body: bytes) -> bytes:
+    """Wrap a bytecode body in an FLX0 header."""
+    result = bytearray(b'FLX0')
+    result.extend(struct.pack('<H', len(bytecode_body)))
+    result.extend(bytecode_body)
+    return bytes(result)
+
+
+# ----------------------------------------------------------------------
 # CLI Commands
 # ----------------------------------------------------------------------
 
@@ -281,6 +303,112 @@ def cmd_install(args):
     except Exception as e:
         print(f"❌ Install failed: {e}", file=sys.stderr)
         sys.exit(1)
+
+
+def cmd_publish(args):
+    """Validate and publish a .bin file to the registry."""
+    path = Path(args.file)
+    if not path.exists():
+        print(f"❌ File not found: {path}", file=sys.stderr)
+        sys.exit(1)
+
+    # Read raw bytecode
+    with open(path, 'rb') as f:
+        data = f.read()
+
+    # Validate
+    print(f"🔍 Validating bytecode ({len(data)} bytes)...")
+    try:
+        info = validate_bytecode(data)
+    except BytecodeValidationError as e:
+        print(f"❌ Validation failed: {e}", file=sys.stderr)
+        sys.exit(1)
+
+    print(f"   ✅ Valid FLX0 bytecode")
+    print(f"   Instructions: {info['instruction_count']}")
+    print(f"   Body size: {info['body_size']} bytes")
+
+    # Compute hash
+    full_hash = compute_hash(data)
+    print(f"   SHA-256: {full_hash}")
+
+    # Determine policy name
+    name = args.name or path.stem
+
+    # Check conservation params
+    max_steps = args.max_steps or 100
+    memory_budget = args.memory_budget or 256
+
+    # Conservation laws enforced
+    conservation_laws = []
+    if max_steps:
+        conservation_laws.append(f"max_steps={max_steps}")
+    if memory_budget:
+        conservation_laws.append(f"memory_budget={memory_budget}")
+    cons_str = ", ".join(conservation_laws) if conservation_laws else "none"
+
+    # Build manifest
+    author = args.author or getpass.getuser()
+    version = args.version or "0.1.0"
+    description = args.description or f"FLUX policy: {name}"
+    tags = args.tags.split(",") if args.tags else [name]
+
+    policy = {
+        "name": name,
+        "version": version,
+        "description": description,
+        "author": author,
+        "bytecode": base64.b64encode(data).decode(),
+        "bytecode_size": len(data),
+        "bytecode_hash": full_hash,
+        "source": f"{name}.flx",
+        "inputs": [],
+        "outputs": [],
+        "conservation": {
+            "max_steps": max_steps,
+            "memory_budget": memory_budget,
+        },
+        "conservation_laws_enforced": conservation_laws,
+        "conformance": f"validated on flux-registry 0.2.0 ({time.strftime('%Y-%m-%d')})",
+        "tags": tags,
+        "license": args.license or "MIT",
+    }
+
+    # Publish to local registry
+    store = PolicyStore()
+    registry_dir = Path(args.registry_dir) if args.registry_dir else None
+
+    print(f"\n📦 Publishing '{name}' v{version}...")
+    print(f"   Author: {author}")
+    print(f"   Conservation: {cons_str}")
+    print(f"   Tags: {', '.join(tags)}")
+
+    policy_path = store.publish(policy, registry_dir=registry_dir)
+    print(f"\n✅ Published to {policy_path}")
+    print(f"   Policy: {name} v{version}")
+    print(f"   Bytecode: {len(data)} bytes, {info['instruction_count']} instructions")
+    print(f"   Hash: {full_hash[:32]}...")
+
+
+def cmd_search(args):
+    """Search the registry by query."""
+    store = PolicyStore()
+    try:
+        results = store.search(args.query)
+    except Exception as e:
+        print(f"❌ Search failed: {e}", file=sys.stderr)
+        sys.exit(1)
+
+    if not results:
+        print(f"No policies found for '{args.query}'")
+        return
+
+    print(f"🔍 Found {len(results)} polic{'y' if len(results) == 1 else 'ies'} matching '{args.query}':\n")
+    print(f"  {'NAME':<25} {'VERSION':<10} {'SIZE':<8} DESCRIPTION")
+    print(f"  {'─' * 25} {'─' * 10} {'─' * 8} {'─' * 40}")
+    for p in results:
+        size = str(p.get("bytecode_size", "?"))
+        print(f"  {p['name']:<25} {p.get('version', '?'):<10} {size:<8} {p.get('description', '')[:40]}")
 
 
 def cmd_list(args):
@@ -338,13 +466,11 @@ def cmd_info(args):
 
     print("  Inputs:")
     for inp in policy.get("inputs", []):
-        reg = inp.get("register", "?")
         desc = inp.get("description", "")
         print(f"    {inp['register']}: {inp['name']} ({inp['type']}) — {desc}")
 
     print("  Outputs:")
     for out in policy.get("outputs", []):
-        reg = out.get("register", "?")
         vals = out.get("values", {})
         desc = out.get("description", "")
         val_str = f" [{', '.join(f'{k}={v}' for k,v in vals.items())}]" if vals else ""
@@ -451,6 +577,25 @@ def build_parser() -> argparse.ArgumentParser:
     p_install = sub.add_parser("install", help="Install a policy from the registry")
     p_install.add_argument("policy", help="Policy name (e.g. deadband-controller)")
     p_install.set_defaults(func=cmd_install)
+
+    # publish
+    p_publish = sub.add_parser("publish", help="Validate and publish a .bin policy to the registry")
+    p_publish.add_argument("file", help="Path to .bin bytecode file")
+    p_publish.add_argument("--name", help="Policy name (default: filename stem)")
+    p_publish.add_argument("--version", help="Version string (default: 0.1.0)")
+    p_publish.add_argument("--author", help="Author name (default: current user)")
+    p_publish.add_argument("--description", "-d", help="Policy description")
+    p_publish.add_argument("--tags", help="Comma-separated tags (e.g. iot,budget)")
+    p_publish.add_argument("--max-steps", type=int, help="Max VM steps (default: 100)")
+    p_publish.add_argument("--memory-budget", type=int, help="Memory budget in bytes (default: 256)")
+    p_publish.add_argument("--license", help="License (default: MIT)")
+    p_publish.add_argument("--registry-dir", help="Path to registry repo root")
+    p_publish.set_defaults(func=cmd_publish)
+
+    # search
+    p_search = sub.add_parser("search", help="Search the registry")
+    p_search.add_argument("query", help="Search query (matches name, tags, description)")
+    p_search.set_defaults(func=cmd_search)
 
     # list
     p_list = sub.add_parser("list", help="List policies")

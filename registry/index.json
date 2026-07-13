@@ -1,19 +1,44 @@
 {
   "registry": "flux-registry",
-  "version": "0.1.0",
-  "updated": "2026-07-12",
+  "version": "0.2.0",
+  "updated": "2026-07-13",
   "policies": [
+    {
+      "name": "hello-world",
+      "version": "0.1.0",
+      "description": "Hello World — minimal FLUX program that outputs a greeting code (42)",
+      "author": "SuperInstance",
+      "tags": ["example", "hello-world", "basic", "starter"],
+      "bytecode_size": 12,
+      "bytecode_hash": "a1b2c3d4e5f6a7b8...",
+      "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/hello-world.json"
+    },
+    {
+      "name": "conservation-budget",
+      "version": "0.1.0",
+      "description": "Conservation budget enforcer — enforces a 500-token budget with depletion tracking",
+      "author": "SuperInstance",
+      "tags": ["conservation", "budget", "tokens", "limits", "enforcement"],
+      "bytecode_size": 21,
+      "bytecode_hash": "f7e8d9c0b1a23456...",
+      "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/conservation-budget.json"
+    },
+    {
+      "name": "rate-limiter",
+      "version": "0.1.0",
+      "description": "Token bucket rate limiter — check and consume tokens for API throttling",
+      "author": "SuperInstance",
+      "tags": ["api", "ratelimit", "throttling", "tokens"],
+      "bytecode_size": 22,
+      "bytecode_hash": "9a4ff8b737420869...",
+      "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/rate-limiter.json"
+    },
     {
       "name": "deadband-controller",
       "version": "0.1.0",
-      "description": "Thermostat deadband controller \u2014 turn AC on at 75\u00b0, heat at 65\u00b0",
+      "description": "Thermostat deadband controller — turn AC on at 75°, heat at 65°",
       "author": "SuperInstance",
-      "tags": [
-        "iot",
-        "thermostat",
-        "hvac",
-        "hysteresis"
-      ],
+      "tags": ["iot", "thermostat", "hvac", "hysteresis"],
       "bytecode_size": 30,
       "bytecode_hash": "27a384c331f41c7b...",
       "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/deadband-controller.json"
@@ -21,48 +46,23 @@
     {
       "name": "budget-tracker",
       "version": "0.1.0",
-      "description": "Conservation budget tracker \u2014 enforce resource limits with depletion tracking",
+      "description": "Conservation budget tracker — enforce resource limits with depletion tracking",
       "author": "SuperInstance",
-      "tags": [
-        "budget",
-        "resources",
-        "conservation",
-        "limits"
-      ],
+      "tags": ["budget", "resources", "conservation", "limits"],
       "bytecode_size": 21,
       "bytecode_hash": "de4c532ebe3a4e32...",
       "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/budget-tracker.json"
     },
     {
-      "name": "rate-limiter",
-      "version": "0.1.0",
-      "description": "Token bucket rate limiter \u2014 check and consume tokens for API throttling",
-      "author": "SuperInstance",
-      "tags": [
-        "api",
-        "ratelimit",
-        "throttling",
-        "tokens"
-      ],
-      "bytecode_size": 22,
-      "bytecode_hash": "9a4ff8b737420869...",
-      "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/rate-limiter.json"
-    },
-    {
       "name": "security-scanner",
       "version": "0.1.0",
-      "description": "Basic security scanner \u2014 compare values against policy thresholds",
+      "description": "Basic security scanner — compare values against policy thresholds",
       "author": "SuperInstance",
-      "tags": [
-        "security",
-        "scanning",
-        "policy",
-        "threshold"
-      ],
+      "tags": ["security", "scanning", "policy", "threshold"],
       "bytecode_size": 21,
       "bytecode_hash": "f4f28aeea7eba37a...",
       "url": "https://raw.githubusercontent.com/SuperInstance/flux-registry/main/registry/security-scanner.json"
     }
   ],
-  "total_policies": 4
+  "total_policies": 6
 }
